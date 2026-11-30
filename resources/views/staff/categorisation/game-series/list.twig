@@ -27,7 +27,9 @@
                         {{ item.id }}
                     </td>
                     <td>
-                        {{ item.series }}
+                        <a href="{{ route('browse.bySeries.page', {'series': item.link_title}) }}" target="_blank">
+                            {{ item.series }}
+                        </a>
                     </td>
                     <td>
                         {% if item.category_hints and item.category_hints|length > 0 %}
