@@ -7,7 +7,7 @@ use Illuminate\Routing\Controller as Controller;
 use App\Domain\View\Breadcrumbs\PublicBreadcrumbs;
 use App\Domain\View\PageBuilders\PublicPageBuilder;
 
-use App\Domain\GameStats\DbQueries as GameStatsDbQueries;
+use App\Domain\Game\DbQueries as GameDbQueries;
 
 use App\Models\Console;
 
@@ -15,7 +15,7 @@ class AboutController extends Controller
 {
     public function __construct(
         private PublicPageBuilder $pageBuilder,
-        private GameStatsDbQueries $dbGameStats,
+        private GameDbQueries $dbGame,
     )
     {
     }
@@ -27,8 +27,8 @@ class AboutController extends Controller
         $bindings = $this->pageBuilder->build($pageTitle, PublicBreadcrumbs::topLevel($pageTitle), topTitleOverride: $topTitleOverride)->bindings;
 
         // Stats by console
-        $switch1Stats = $this->dbGameStats->siteStatsByConsole(Console::ID_SWITCH_1);
-        $switch2Stats = $this->dbGameStats->siteStatsByConsole(Console::ID_SWITCH_2);
+        $switch1Stats = $this->dbGame->siteStatsByConsole(Console::ID_SWITCH_1);
+        $switch2Stats = $this->dbGame->siteStatsByConsole(Console::ID_SWITCH_2);
         $bindings['Switch1Stats'] = $switch1Stats[0];
         $bindings['Switch2Stats'] = $switch2Stats[0];
 

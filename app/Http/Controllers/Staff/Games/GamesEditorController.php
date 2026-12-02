@@ -43,7 +43,7 @@ use App\Events\GameCreated;
 use App\Factories\GameDirectorFactory;
 use App\Models\Game;
 
-use App\Services\Game\Images as GameImages;
+use App\Domain\Game\PackshotDeleter;
 
 class GamesEditorController extends Controller
 {
@@ -351,9 +351,9 @@ class GamesEditorController extends Controller
             // Game import rule cleanup
             $this->repoGameImportRuleEshop->deleteByGameId($gameId);
             // Image cleanup
-            $serviceGameImages = new GameImages($gameData);
-            $serviceGameImages->deleteSquare();
-            $serviceGameImages->deleteHeader();
+            $packshotDeleter = new PackshotDeleter($gameData);
+            $packshotDeleter->deleteSquare();
+            $packshotDeleter->deleteHeader();
             // Data source cleanup
             $this->repoDataSourceParsed->clearGameIdFromNintendoCoUkItems($gameId);
             $this->repoDataSourceParsed->removeSwitchEshopItems($gameId);

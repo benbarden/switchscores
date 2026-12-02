@@ -10,7 +10,8 @@ use App\Domain\View\PageBuilders\StaffPageBuilder;
 use App\Domain\QuickReview\Repository as QuickReviewRepository;
 use App\Domain\FeaturedGame\Repository as FeaturedGameRepository;
 use App\Domain\GameLists\Repository as GameListsRepository;
-use App\Domain\GameStats\Repository as GameStatsRepository;
+use App\Domain\Game\Repository\GameCategorisationRepository;
+use App\Domain\Game\Repository\GameStatsRepository;
 use App\Domain\ReviewDraft\Repository as ReviewDraftRepository;
 use App\Domain\User\Repository as UserRepository;
 use App\Domain\User\SignupSuspicion;
@@ -29,6 +30,7 @@ class IndexController extends Controller
         private StaffPageBuilder $pageBuilder,
         private FeaturedGameRepository $repoFeaturedGames,
         private GameStatsRepository $repoGameStats,
+        private GameCategorisationRepository $repoGameCategorisation,
         private GameListsRepository $repoGameLists,
         private ReviewDraftRepository $repoReviewDraft,
         private QuickReviewRepository $repoQuickReview,
@@ -70,8 +72,8 @@ class IndexController extends Controller
         $bindings['BrokenNintendoCoUkLinkCount'] = $this->repoGameLists->brokenNintendoCoUkLink()->count();
 
         // Missing data
-        $bindings['NoCategoryExcludingLowQualityCount'] = $this->repoGameStats->totalNoCategoryExcludingLowQuality();
-        $bindings['NoCategoryAllCount'] = $this->repoGameStats->totalNoCategoryAll();
+        $bindings['NoCategoryExcludingLowQualityCount'] = $this->repoGameCategorisation->totalNoCategoryExcludingLowQuality();
+        $bindings['NoCategoryAllCount'] = $this->repoGameCategorisation->totalNoCategoryAll();
         $bindings['PublisherMissingCount'] = $this->dbGamePublisher->countGamesWithNoPublisher();
 
         // Visual action lists - condensed to 5 each (#163, decision 2)

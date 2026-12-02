@@ -7,7 +7,7 @@ use App\Models\Console;
 use App\Models\Game;
 use App\Models\GameImage;
 use App\Models\GameScrapedData;
-use App\Services\Game\Images as GameImages;
+use App\Domain\Game\PackshotDeleter;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
@@ -71,7 +71,7 @@ class HeaderImageSizeTest extends TestCase
 
     private function writeLegacyFile(Game $game, string $filename, int $bytes): void
     {
-        $path = public_path() . GameImages::PATH_IMAGE_HEADER . $filename;
+        $path = public_path() . PackshotDeleter::PATH_IMAGE_HEADER . $filename;
         file_put_contents($path, str_repeat('x', $bytes));
         $this->tempFiles[] = $path;
     }

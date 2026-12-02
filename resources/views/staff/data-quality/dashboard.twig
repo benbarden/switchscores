@@ -49,43 +49,6 @@
             <p>No integrity checks found.</p>
         {% endif %}
 
-        {{ heading.renderStaff('Data integrity') }}
-
-        <table class="table">
-            <tbody>
-                <tr>
-                    <td>
-                        <a href="{{ route('staff.data-quality.duplicate-reviews') }}">Duplicate reviews</a>
-                    </td>
-                    <td class="text-right">
-                        <a href="{{ route('staff.data-quality.duplicate-reviews') }}" class="h4">{{ DuplicateReviewsCount }}</a>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-
-    </div>
-
-</div>
-
-<div class="row">
-
-    <div class="col-md-12">
-
-        {{ heading.renderStaff('Categories') }}
-
-        <table class="table">
-            <tbody>
-            <tr>
-                <td>
-                    <a href="{{ route('staff.data-quality.category.dashboard') }}">Category dashboard</a>
-                </td>
-                <td class="text-right">
-                </td>
-            </tr>
-            </tbody>
-        </table>
-
     </div>
 
 </div>

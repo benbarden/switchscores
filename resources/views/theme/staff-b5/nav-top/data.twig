@@ -12,8 +12,6 @@
         {% endif %}
         {% if auth_user().isOwner() %}
             <li><a class="dropdown-item" href="{{ route('staff.data-quality.dashboard') }}">Data quality dashboard</a></li>
-            <li><a class="dropdown-item" href="{{ route('staff.data-quality.category.dashboard') }}">Category dashboard</a></li>
-            <li><a class="dropdown-item" href="{{ route('staff.data-quality.duplicate-reviews') }}">Duplicate reviews</a></li>
         {% endif %}
     </ul>
 </li>

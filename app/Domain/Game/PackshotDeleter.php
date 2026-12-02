@@ -1,15 +1,16 @@
 <?php
 
+namespace App\Domain\Game;
 
-namespace App\Services\Game;
-
-use App\Domain\Game\ImageResolver;
 use App\Models\Game;
 use App\Models\GameImage;
 use Illuminate\Support\Facades\Storage;
 
-
-class Images
+/**
+ * Deletes a game's square and header packshots, from object storage or the legacy public/img
+ * folders, whichever holds them. The counterpart to PackshotWriter.
+ */
+class PackshotDeleter
 {
     const PATH_IMAGE_SQUARE = '/img/ps-square/';
     const PATH_IMAGE_HEADER = '/img/ps-header/';

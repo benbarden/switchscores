@@ -13,7 +13,7 @@ use App\Domain\Game\Repository as GameRepository;
 use App\Domain\Game\Repository\GameImageRepository;
 use App\Models\Console;
 use App\Models\GameImage;
-use App\Services\Game\Images as GameImagesService;
+use App\Domain\Game\PackshotDeleter;
 use Illuminate\Support\Facades\Storage;
 
 class GameImagesDashboardController extends Controller
@@ -138,8 +138,8 @@ class GameImagesDashboardController extends Controller
         $updatedAt = $image ? ($isSquare ? $image->square_updated_at : $image->header_updated_at) : null;
 
         $legacyPath = $isSquare
-            ? GameImagesService::PATH_IMAGE_SQUARE
-            : GameImagesService::PATH_IMAGE_HEADER;
+            ? PackshotDeleter::PATH_IMAGE_SQUARE
+            : PackshotDeleter::PATH_IMAGE_HEADER;
 
         return [
             'label'           => $label,

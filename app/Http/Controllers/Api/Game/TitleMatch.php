@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\Game;
 
-use App\Services\Game\TitleMatch as ServiceTitleMatch;
+use App\Domain\GameTitleMatch\TitleMatch as GameTitleMatch;
 
 use App\Domain\Game\Repository as GameRepository;
 use App\Domain\DataSource\NintendoCoUk\Repository as DataSourceRepository;
@@ -68,7 +68,7 @@ class TitleMatch
             $matchIndex = 0;
         }
 
-        $serviceTitleMatch = new ServiceTitleMatch();
+        $serviceTitleMatch = new GameTitleMatch();
         $serviceTitleMatch->setMatchRule($matchRule);
         $serviceTitleMatch->setMatchIndex($matchIndex);
         $matchedTitle = $serviceTitleMatch->generate($title);

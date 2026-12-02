@@ -10,7 +10,7 @@ use App\Domain\GameRank\RankAllTime;
 use App\Domain\GameRank\RankYear;
 use App\Domain\GameRank\RankYearMonth;
 use App\Domain\Console\Repository as ConsoleRepository;
-use App\Domain\GameStats\Repository as GameStatsRepository;
+use App\Domain\Game\Repository\GameStatsRepository;
 
 use App\Domain\GameCalendar\AllowedDates as GameCalendarAllowedDates;
 

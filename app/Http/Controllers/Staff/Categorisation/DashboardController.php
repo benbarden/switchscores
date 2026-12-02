@@ -8,14 +8,14 @@ use Illuminate\Support\Facades\DB;
 use App\Domain\View\Breadcrumbs\StaffBreadcrumbs;
 use App\Domain\View\PageBuilders\StaffPageBuilder;
 
-use App\Domain\GameStats\Repository as GameStatsRepository;
+use App\Domain\Game\Repository\GameCategorisationRepository;
 use App\Domain\TagCategory\Repository as TagCategoryRepository;
 
 class DashboardController extends Controller
 {
     public function __construct(
         private StaffPageBuilder $pageBuilder,
-        private GameStatsRepository $repoGameStats,
+        private GameCategorisationRepository $repoGameCategorisation,
         private TagCategoryRepository $repoTagCategory,
     )
     {
@@ -27,9 +27,9 @@ class DashboardController extends Controller
         $bindings = $this->pageBuilder->build($pageTitle, StaffBreadcrumbs::categorisationDashboard())->bindings;
 
         // Action lists: Category
-        $bindings['NoCategoryCount'] = $this->repoGameStats->totalNoCategoryAll();
-        $bindings['NoCategoryWithCollectionCount'] = $this->repoGameStats->totalNoCategoryWithCollectionId();
-        $bindings['NoCategoryWithReviewsCount'] = $this->repoGameStats->totalNoCategoryWithReviews();
+        $bindings['NoCategoryCount'] = $this->repoGameCategorisation->totalNoCategoryAll();
+        $bindings['NoCategoryWithCollectionCount'] = $this->repoGameCategorisation->totalNoCategoryWithCollectionId();
+        $bindings['NoCategoryWithReviewsCount'] = $this->repoGameCategorisation->totalNoCategoryWithReviews();
 
         // Tag category progress (excluding low quality and de-listed games)
         $totalGames = DB::table('games')

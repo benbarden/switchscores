@@ -16,7 +16,7 @@ use App\Domain\GameDeveloper\Repository as GameDeveloperRepository;
 use App\Domain\GameGroup\Repository as GameGroupRepository;
 use App\Domain\GameLists\RelatedGames;
 use App\Domain\GamePublisher\Repository as GamePublisherRepository;
-use App\Domain\GameStats\Repository as GameStatsRepository;
+use App\Domain\Game\Repository\GameStatsRepository;
 use App\Domain\GameTag\Repository as GameTagRepository;
 use App\Domain\News\Repository as NewsRepository;
 use App\Domain\QuickReview\Repository as QuickReviewRepository;

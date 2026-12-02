@@ -15,7 +15,7 @@ use App\Domain\Game\Repository as GameRepository;
 use App\Domain\Scraper\NintendoCoUkGameData;
 use App\Models\GameCrawlLifecycle;
 use App\Models\GameScrapedData;
-use App\Services\Game\Images as GameImages;
+use App\Domain\Game\PackshotDeleter;
 
 class GameCrawlBatch extends Command
 {
@@ -579,7 +579,7 @@ class GameCrawlBatch extends Command
         $writer = app(PackshotWriter::class);
         $isLegacy = $writer->defaultLocation() === PackshotWriter::LOCATION_LEGACY;
 
-        $destPath = public_path() . GameImages::PATH_IMAGE_HEADER;
+        $destPath = public_path() . PackshotDeleter::PATH_IMAGE_HEADER;
 
         // Store old filename for cleanup
         $oldFilename = $game->image_header;

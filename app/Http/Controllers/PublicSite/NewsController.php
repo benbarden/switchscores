@@ -11,7 +11,7 @@ use App\Domain\GameCalendar\AllowedDates;
 use App\Domain\GameDeveloper\Repository as GameDeveloperRepository;
 use App\Domain\GameLists\Repository as GameListsRepository;
 use App\Domain\GamePublisher\Repository as GamePublisherRepository;
-use App\Domain\GameStats\Repository as GameStatsRepository;
+use App\Domain\Game\Repository\GameStatsRepository;
 use App\Domain\NewsDbUpdate\Repository as NewsDbUpdateRepository;
 use App\Domain\News\Repository as NewsRepository;
 use App\Domain\NewsCategory\Repository as NewsCategoryRepository;

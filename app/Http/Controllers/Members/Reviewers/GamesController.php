@@ -9,7 +9,7 @@ use App\Domain\View\PageBuilders\MembersPageBuilder;
 
 use App\Domain\DataSourceParsed\Repository as DataSourceParsedRepository;
 use App\Domain\Game\Repository as GameRepository;
-use App\Domain\GameStats\Repository as GameStatsRepository;
+use App\Domain\Game\Repository\GameStatsRepository;
 use App\Domain\GameTag\Repository as GameTagRepository;
 
 class GamesController extends Controller

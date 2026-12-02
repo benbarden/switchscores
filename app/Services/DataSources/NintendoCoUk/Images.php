@@ -6,7 +6,7 @@ use App\Domain\Game\ImageResolver;
 use App\Domain\Game\PackshotWriter;
 use App\Models\DataSourceParsed;
 use App\Models\Game;
-use App\Services\Game\Images as GameImages;
+use App\Domain\Game\PackshotDeleter;
 
 class Images
 {
@@ -153,7 +153,7 @@ class Images
      */
     public function generateCurrentPathHeader(Game $game)
     {
-        $destPath = public_path().GameImages::PATH_IMAGE_HEADER;
+        $destPath = public_path().PackshotDeleter::PATH_IMAGE_HEADER;
         $fullPath = $destPath.$game->image_header;
         return $fullPath;
     }
@@ -165,7 +165,7 @@ class Images
      */
     public function generateCurrentPathSquare(Game $game)
     {
-        $destPath = public_path().GameImages::PATH_IMAGE_SQUARE;
+        $destPath = public_path().PackshotDeleter::PATH_IMAGE_SQUARE;
         $fullPath = $destPath.$game->image_square;
         return $fullPath;
     }
@@ -173,7 +173,7 @@ class Images
     public function generateFullDestPathHeader($imageUrl, $suffixId = null)
     {
         if ($suffixId == null) $suffixId = $this->game->id;
-        $destPath = public_path().GameImages::PATH_IMAGE_HEADER;
+        $destPath = public_path().PackshotDeleter::PATH_IMAGE_HEADER;
         $prefix = 'hdr-';
         $destFilename = $this->generateDestFilename($imageUrl, $prefix, $suffixId);
         $fullPath = $destPath.$destFilename;
@@ -183,7 +183,7 @@ class Images
     public function generateFullDestPathSquare($imageUrl, $suffixId = null)
     {
         if ($suffixId == null) $suffixId = $this->game->id;
-        $destPath = public_path().GameImages::PATH_IMAGE_SQUARE;
+        $destPath = public_path().PackshotDeleter::PATH_IMAGE_SQUARE;
         $prefix = 'sq-';
         $destFilename = $this->generateDestFilename($imageUrl, $prefix, $suffixId);
         $fullPath = $destPath.$destFilename;

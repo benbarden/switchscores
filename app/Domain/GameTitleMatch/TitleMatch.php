@@ -1,7 +1,14 @@
 <?php
 
-namespace App\Services\Game;
+namespace App\Domain\GameTitleMatch;
 
+/**
+ * Pulls a game title out of a review or feed item title with a partner's regex rule.
+ *
+ * MatchRule in this folder does nearly the same job and is the newer version: it also returns
+ * a curly-quote variant of the match. This class stays until its callers are moved onto
+ * MatchRule, which changes what they get back, so it needs its own testing.
+ */
 class TitleMatch
 {
     private $matchRule;

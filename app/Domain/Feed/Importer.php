@@ -15,7 +15,7 @@ use App\Exceptions\Review\AlreadyImported;
 use App\Exceptions\Review\FeedUrlPrefixNotMatched;
 use App\Exceptions\Review\HistoricEntry;
 use App\Exceptions\Review\TitleRuleNotMatched;
-use App\Services\Game\TitleMatch as ServiceTitleMatch;
+use App\Domain\GameTitleMatch\TitleMatch as GameTitleMatch;
 use App\Services\ReviewFeedItemService;
 use App\Services\UrlService;
 
@@ -286,7 +286,7 @@ class Importer
         // Special rules for Digitally Downloaded
         if ($this->reviewSite->name == 'Digitally Downloaded') {
 
-            $serviceTitleMatch = new ServiceTitleMatch();
+            $serviceTitleMatch = new GameTitleMatch();
 
             $titleMatchRulePattern = $this->partnerFeedLink->title_match_rule_pattern;
             $titleMatchIndex = $this->partnerFeedLink->title_match_rule_index;

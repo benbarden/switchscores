@@ -4,7 +4,6 @@ namespace App\Domain\Game;
 
 use App\Models\Game;
 use App\Models\GameScrapedData;
-use App\Services\Game\Images as GameImages;
 
 /**
  * "How big is the header packshot we currently hold for this game?"
@@ -42,7 +41,7 @@ class HeaderImageSize
         // Legacy games: the file on disk is authoritative. Kept first so that a game which has
         // both a legacy file and a game_images row is measured, not merely trusted.
         if ($game->image_header) {
-            $localPath = public_path() . GameImages::PATH_IMAGE_HEADER . $game->image_header;
+            $localPath = public_path() . PackshotDeleter::PATH_IMAGE_HEADER . $game->image_header;
 
             if (file_exists($localPath)) {
                 return filesize($localPath);

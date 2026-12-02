@@ -18,4 +18,19 @@ class CategoryVerificationRepository
             ->limit($limit)
             ->get();
     }
+
+    public function totalCategoryUnverified()
+    {
+        return Game::where('category_verification', Game::VERIF_UNVERIFIED)->count();
+    }
+
+    public function totalCategoryVerified()
+    {
+        return Game::where('category_verification', Game::VERIF_VERIFIED)->count();
+    }
+
+    public function totalCategoryNeedsReview()
+    {
+        return Game::where('category_verification', Game::VERIF_NEEDS_REVIEW)->count();
+    }
 }

@@ -16,7 +16,7 @@ use App\Domain\DataSourceImportLog\Repository as DataSourceImportLogRepository;
 
 use App\Domain\WeeklyBatch\DateDifferences;
 use App\Domain\WeeklyBatch\MissingFromPaste;
-use App\Services\DataSources\Queries\Differences;
+use App\Domain\DataSource\DifferencesDbQueries as Differences;
 
 class DashboardController extends Controller
 {

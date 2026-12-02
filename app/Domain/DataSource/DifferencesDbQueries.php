@@ -1,13 +1,16 @@
 <?php
 
-
-namespace App\Services\DataSources\Queries;
+namespace App\Domain\DataSource;
 
 use App\Models\Console;
 use App\Models\DataSource;
 use Illuminate\Support\Facades\DB;
 
-class Differences
+/**
+ * Where a game's data differs from what the Nintendo.co.uk API says (release date, price,
+ * players, developers, publishers). Raw SQL because the queries are built per field and source.
+ */
+class DifferencesDbQueries
 {
     private $countOnly = false;
 
@@ -110,9 +113,9 @@ class Differences
             $gameSql = 'AND dsp.game_id = ?';
             $params = [$sourceId, $gameId];
         } else {
-            // Switch 2 prices come from the price API, not this field (#162), so most
+            // Switch 2 prices come from the price API, not this field, so most
             // Switch 2 games differ here by design. The ApplyPrices dry run is the
-            // Switch 2 report; the game detail page still checks one game either way (#182).
+            // Switch 2 report; the game detail page still checks one game either way.
             $gameSql = 'AND g.console_id != '.Console::ID_SWITCH_2;
             $params = [$sourceId];
         }

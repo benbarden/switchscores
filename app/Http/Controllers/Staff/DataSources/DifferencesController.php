@@ -15,7 +15,7 @@ use App\Domain\GameImportRuleEshop\Repository as GameImportRuleEshopRepository;
 use App\Construction\GameImportRule\EshopBuilder;
 use App\Construction\GameImportRule\EshopDirector;
 use App\Models\DataSource;
-use App\Services\DataSources\Queries\Differences;
+use App\Domain\DataSource\DifferencesDbQueries as Differences;
 
 class DifferencesController extends Controller
 {

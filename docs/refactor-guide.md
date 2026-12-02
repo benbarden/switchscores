@@ -120,7 +120,7 @@ Too many folders inside Domain, and not all map to real models. Consolidate rela
 - Example: `App\Domain\GameLists\Repository.php` → `App\Domain\Game\Repository\GameListsRepository.php`
 
 **Progress:**
-- `App\Domain\GameStats\` moved into `App\Domain\Game\GameListRepository.php`
+- `App\Domain\GameStats\` merged into `App\Domain\Game\Repository\GameStatsRepository.php` (2026-12-02), with the category counts in `GameCategorisationRepository` and `CategoryVerificationRepository`, and the raw SQL in `App\Domain\Game\DbQueries`
 
 **Candidates for review:**
 - `GameLists/` → `Game/`
@@ -143,15 +143,11 @@ Some Repository classes are very long and could be split. Also, `DbQueries.php` 
 
 Services should live under a clearly structured domain layer. Move each service class from `app/Services/*` to `app/Domain/{Area}/*` and update namespace and references.
 
-**Status:** 12 files remaining:
+**Status:** 4 files remaining:
 
 - `DataSources/NintendoCoUk/` - UpdateGame, Importer, Parser, Images (4 files)
-- `DataSources/Queries/Differences` (1 file)
-- `Game/` - TitleMatch, Images (2 files)
-- `DataQuality/QualityStats` (1 file)
-- `Feed/` - TitleParser, Parser (2 files)
-- `Eshop/US/Loader` (1 file)
-- `EshopUSGameService` (1 file, root level)
+
+Done 2026-12-02: the dead `Feed/`, `Eshop/US/Loader` and `EshopUSGameService` deleted; `Game/Images` moved to `Domain\Game\PackshotDeleter`, `Game/TitleMatch` to `Domain\GameTitleMatch\TitleMatch`, `DataSources/Queries/Differences` to `Domain\DataSource\DifferencesDbQueries`; `DataQuality/QualityStats` deleted with the two data quality pages it served.
 
 ---
 

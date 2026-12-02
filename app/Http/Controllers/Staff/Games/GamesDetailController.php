@@ -19,7 +19,7 @@ use App\Domain\GameDeveloper\Repository as GameDeveloperRepository;
 use App\Domain\GameImportRuleEshop\Repository as GameImportRuleEshopRepository;
 use App\Domain\GameFlag\Repository as GameFlagRepository;
 use App\Domain\GamePublisher\Repository as GamePublisherRepository;
-use App\Domain\GameStats\Repository as GameStatsRepository;
+use App\Domain\Game\Repository\GameStatsRepository;
 use App\Domain\GameTag\Repository as GameTagRepository;
 use App\Domain\GameTitleHash\Repository as GameTitleHashRepository;
 use App\Domain\QuickReview\Repository as QuickReviewRepository;
@@ -33,7 +33,7 @@ use App\Factories\DataSource\NintendoCoUk\UpdateGameFactory;
 
 use App\Domain\WeeklyBatch\DateDifferences;
 use App\Domain\WeeklyBatch\MissingFromPaste;
-use App\Services\DataSources\Queries\Differences;
+use App\Domain\DataSource\DifferencesDbQueries as Differences;
 
 class GamesDetailController extends Controller
 {

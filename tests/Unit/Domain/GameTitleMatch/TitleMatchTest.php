@@ -1,8 +1,8 @@
 <?php
 
-namespace Tests\Unit\Services\Game;
+namespace Tests\Unit\Domain\GameTitleMatch;
 
-use App\Services\Game\TitleMatch;
+use App\Domain\GameTitleMatch\TitleMatch;
 use Tests\TestCase;
 
 class TitleMatchTest extends TestCase

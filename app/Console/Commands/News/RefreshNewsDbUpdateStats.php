@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Log;
 
 use App\Domain\GameCalendar\AllowedDates;
 use App\Domain\NewsDbUpdate\Repository as NewsDbUpdateRepository;
-use App\Domain\GameStats\Repository as GameStatsRepository;
+use App\Domain\Game\Repository\GameStatsRepository;
 
 class RefreshNewsDbUpdateStats extends Command
 {

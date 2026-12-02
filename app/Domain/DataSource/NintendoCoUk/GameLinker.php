@@ -7,7 +7,7 @@ use App\Domain\Game\Repository as GameRepository;
 use App\Factories\DataSource\NintendoCoUk\UpdateGameFactory;
 use App\Models\DataSourceParsed;
 use App\Models\Game;
-use App\Services\Game\Images as GameImages;
+use App\Domain\Game\PackshotDeleter;
 
 /**
  * Links a game to a Nintendo.co.uk API item, or clears its link. Moved unchanged from the
@@ -51,9 +51,9 @@ class GameLinker
                 // same game.
                 if ($nintendoCoUkLinkId) {
 
-                    $serviceGameImages = new GameImages($game);
-                    $serviceGameImages->deleteSquare();
-                    $serviceGameImages->deleteHeader();
+                    $packshotDeleter = new PackshotDeleter($game);
+                    $packshotDeleter->deleteSquare();
+                    $packshotDeleter->deleteHeader();
 
                     $game->image_square = null;
                     $game->image_header = null;

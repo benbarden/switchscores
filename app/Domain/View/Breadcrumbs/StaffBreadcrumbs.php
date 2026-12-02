@@ -438,25 +438,6 @@ final class StaffBreadcrumbs
         ]);
     }
 
-    public static function dataQualitySubpage(string $title): BreadcrumbNav
-    {
-        return new BreadcrumbNav([
-            new BreadcrumbItem('Staff', route('staff.index')),
-            new BreadcrumbItem('Data quality', route('staff.data-quality.dashboard')),
-            new BreadcrumbItem($title),
-        ]);
-    }
-
-    public static function dataQualityCategoriesSubpage(string $title): BreadcrumbNav
-    {
-        return new BreadcrumbNav([
-            new BreadcrumbItem('Staff', route('staff.index')),
-            new BreadcrumbItem('Data quality', route('staff.data-quality.dashboard')),
-            new BreadcrumbItem('Categories', route('staff.data-quality.category.dashboard')),
-            new BreadcrumbItem($title),
-        ]);
-    }
-
     // *** INSIGHTS *** //
     public static function insightsDashboard(): BreadcrumbNav
     {

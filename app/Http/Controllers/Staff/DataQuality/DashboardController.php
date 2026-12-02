@@ -9,8 +9,6 @@ use App\Domain\View\PageBuilders\StaffPageBuilder;
 
 use App\Domain\IntegrityCheck\Repository as IntegrityCheckRepository;
 
-use App\Services\DataQuality\QualityStats;
-
 class DashboardController extends Controller
 {
     public function __construct(
@@ -27,20 +25,6 @@ class DashboardController extends Controller
 
         $bindings['IntegrityChecks'] = $this->repoIntegrityCheck->getAll();
 
-        $serviceQualityStats = new QualityStats();
-        $bindings['DuplicateReviewsCount'] = count($serviceQualityStats->getDuplicateReviews());
-
         return view('staff.data-quality.dashboard', $bindings);
-    }
-
-    public function duplicateReviews()
-    {
-        $pageTitle = 'Duplicate reviews';
-        $bindings = $this->pageBuilder->build($pageTitle, StaffBreadcrumbs::dataQualitySubpage($pageTitle))->bindings;
-
-        $serviceQualityStats = new QualityStats();
-        $bindings['DuplicateReviews'] = $serviceQualityStats->getDuplicateReviews();
-
-        return view('staff.data-quality.duplicate-reviews', $bindings);
     }
 }

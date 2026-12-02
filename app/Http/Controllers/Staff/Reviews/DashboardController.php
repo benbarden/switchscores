@@ -8,7 +8,7 @@ use App\Domain\View\Breadcrumbs\StaffBreadcrumbs;
 use App\Domain\View\PageBuilders\StaffPageBuilder;
 
 use App\Domain\QuickReview\Repository as QuickReviewRepository;
-use App\Domain\GameStats\Repository as GameStatsRepository;
+use App\Domain\Game\Repository\GameStatsRepository;
 use App\Domain\ReviewDraft\Repository as ReviewDraftRepository;
 use App\Domain\ReviewDraft\Stats as ReviewDraftStats;
 use App\Domain\Unranked\Repository as UnrankedRepository;

@@ -10,7 +10,8 @@ use App\Domain\View\Breadcrumbs\StaffBreadcrumbs;
 use App\Domain\View\PageBuilders\StaffPageBuilder;
 
 use App\Domain\Game\Repository as GameRepository;
-use App\Domain\GameStats\Repository as GameStatsRepositoryLegacy;
+use App\Domain\Game\DbQueries as GameDbQueries;
+use App\Domain\Game\Repository\CategoryVerificationRepository;
 use App\Domain\Game\Repository\GameStatsRepository;
 use App\Domain\GameLists\Repository as GameListsRepository;
 use App\Domain\Game\Repository\GameAffiliateRepository;
@@ -22,7 +23,8 @@ class DashboardController extends Controller
     public function __construct(
         private StaffPageBuilder $pageBuilder,
         private GameStatsRepository $repoGameStats,
-        private GameStatsRepositoryLegacy $repoGameStatsLegacy,
+        private CategoryVerificationRepository $repoCategoryVerification,
+        private GameDbQueries $dbGame,
         private GameListsRepository $repoGameLists,
         private GameAffiliateRepository $repoGameAffiliate,
         private GameRepository $repoGame,
@@ -38,13 +40,13 @@ class DashboardController extends Controller
         $bindings = $this->pageBuilder->build($pageTitle, StaffBreadcrumbs::gamesDashboard())->bindings;
 
         // Games to release
-        $bindings['GamesForReleaseCount'] = $this->repoGameStatsLegacy->totalToBeReleased();
+        $bindings['GamesForReleaseCount'] = $this->repoGameStats->totalToBeReleased();
 
         // Missing data
         $bindings['NoNintendoCoUkLinkCount'] = $this->repoGameLists->noNintendoCoUkLink()->count();
         $bindings['BrokenNintendoCoUkLinkCount'] = $this->repoGameLists->brokenNintendoCoUkLink()->count();
-        $bindings['NoPriceCount'] = $this->repoGameStatsLegacy->totalNoPrice();
-        $bindings['MissingVideoTypeCount'] = $this->repoGameStatsLegacy->totalNoVideoType();
+        $bindings['NoPriceCount'] = $this->repoGameStats->totalNoPrice();
+        $bindings['MissingVideoTypeCount'] = $this->repoGameStats->totalNoVideoType();
         $bindings['MissingPlayersCount'] = DB::table('games')
             ->whereNull('players')
             ->where('game_status', 'active')
@@ -57,9 +59,9 @@ class DashboardController extends Controller
         $bindings['SoftDeletedGameCount'] = $this->repoGameStats->totalSoftDeleted();
 
         // Verification
-        $bindings['CategoryVerified'] = $this->repoGameStatsLegacy->totalCategoryVerified();
-        $bindings['CategoryUnverified'] = $this->repoGameStatsLegacy->totalCategoryUnverified();
-        $bindings['CategoryNeedsReview'] = $this->repoGameStatsLegacy->totalCategoryNeedsReview();
+        $bindings['CategoryVerified'] = $this->repoCategoryVerification->totalCategoryVerified();
+        $bindings['CategoryUnverified'] = $this->repoCategoryVerification->totalCategoryUnverified();
+        $bindings['CategoryNeedsReview'] = $this->repoCategoryVerification->totalCategoryNeedsReview();
 
         // Crawl lifecycle stats (active games only)
         $bindings['CrawlNotYetCrawled'] = DB::table('games')
@@ -102,10 +104,10 @@ class DashboardController extends Controller
         $bindings['SoftDeletedGameCount'] = $this->repoGameStats->totalSoftDeleted();
 
         // Format stats
-        $bindings['FormatDigital'] = $this->repoGameStats->getFormatDigital();
-        $bindings['FormatPhysical'] = $this->repoGameStats->getFormatPhysical();
-        $bindings['FormatDLC'] = $this->repoGameStats->getFormatDLC();
-        $bindings['FormatDemo'] = $this->repoGameStats->getFormatDemo();
+        $bindings['FormatDigital'] = $this->dbGame->getFormatDigital();
+        $bindings['FormatPhysical'] = $this->dbGame->getFormatPhysical();
+        $bindings['FormatDLC'] = $this->dbGame->getFormatDLC();
+        $bindings['FormatDemo'] = $this->dbGame->getFormatDemo();
 
         return view('staff.games.stats', $bindings);
     }
