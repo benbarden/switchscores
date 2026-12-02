@@ -10,7 +10,7 @@
             <tr>
                 <th>Game</th>
                 {% if not isGameDetail %}
-                    <th class="text-center">History</th>
+                    <th class="text-center">View game</th>
                 {% endif %}
                 <th class="text-center">Status</th>
                 {% if isGameDetail %}
@@ -26,22 +26,31 @@
             <tbody>
             {% for row in rows %}
                 <tr{% if isGameDetail and row.isStale() %} class="text-muted"{% endif %}>
+                    {% if row.game_id and row.game.title %}
+                        {% set rowName = row.game.title %}
+                    {% elseif row.game_id %}
+                        {% set rowName = row.page_url|split('/')|last %}
+                    {% else %}
+                        {% set rowName = row.page_url|replace({'https://www.switchscores.com': ''}) %}
+                    {% endif %}
                     <td>
-                        {% if row.game_id %}
-                            {% if row.game.title %}
-                                <a href="/staff/games/detail/{{ row.game_id }}">
-                                    {{ row.game.title }}
-                                </a>
+                        {% if isGameDetail %}
+                            {# Already on the game's page: the name links back to it, as before #}
+                            {% if row.game_id and row.game.title %}
+                                <a href="/staff/games/detail/{{ row.game_id }}">{{ rowName }}</a>
                             {% else %}
-                                {{ row.page_url|split('/')|last }}
+                                {{ rowName }}
                             {% endif %}
                         {% else %}
-                            {{ row.page_url|replace({'https://www.switchscores.com': ''}) }}
+                            {# Same as the other insights tables: the name goes to the snapshot history #}
+                            <a href="{{ route('staff.insights.page', {'url': row.page_url}) }}">{{ rowName }}</a>
                         {% endif %}
                     </td>
                     {% if not isGameDetail %}
                         <td class="text-center">
-                            <a href="{{ route('staff.insights.page', {'url': row.page_url}) }}">View</a>
+                            {% if row.game_id and row.game.title %}
+                                <a href="/staff/games/detail/{{ row.game_id }}">View</a>
+                            {% endif %}
                         </td>
                     {% endif %}
                     <td class="text-center">
