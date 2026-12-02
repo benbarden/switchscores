@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Domain\View\Breadcrumbs\PublicBreadcrumbs;
 use App\Domain\View\PageBuilders\PublicPageBuilder;
 use App\Domain\GameSeries\Repository as GameSeriesRepository;
+use App\Domain\GameSeries\Repository\GameSeriesBrowseRepository;
 use App\Models\Console;
 
 class BrowseBySeriesController extends Controller
@@ -15,6 +16,7 @@ class BrowseBySeriesController extends Controller
     public function __construct(
         private PublicPageBuilder $pageBuilder,
         private GameSeriesRepository $repoGameSeries,
+        private GameSeriesBrowseRepository $repoGameSeriesBrowse,
     ) {
     }
 
@@ -32,7 +34,7 @@ class BrowseBySeriesController extends Controller
         $pageTitle = 'Browse games by series';
         $bindings = $this->pageBuilder->build($pageTitle, PublicBreadcrumbs::browseSeriesLanding())->bindings;
 
-        $bindings['SeriesList'] = $this->repoGameSeries->getAll();
+        $bindings['SeriesList'] = $this->repoGameSeriesBrowse->allWithGameCounts();
 
         return view('public.browse.by-series.landing', $bindings);
     }

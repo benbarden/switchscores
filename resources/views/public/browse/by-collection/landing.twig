@@ -8,7 +8,7 @@
         {% if CollectionList %}
             <table class="table">
                 {% for item in CollectionList %}
-                    {% set gamesCount = item.games.count %}
+                    {% set gamesCount = item.games_count %}
                     {% if gamesCount > 0 %}
                         <tr>
                             <td>

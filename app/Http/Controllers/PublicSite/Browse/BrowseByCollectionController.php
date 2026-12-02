@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Domain\View\Breadcrumbs\PublicBreadcrumbs;
 use App\Domain\View\PageBuilders\PublicPageBuilder;
 use App\Domain\GameCollection\Repository as GameCollectionRepository;
+use App\Domain\GameCollection\Repository\GameCollectionBrowseRepository;
 use App\Models\Console;
 
 class BrowseByCollectionController extends Controller
@@ -15,6 +16,7 @@ class BrowseByCollectionController extends Controller
     public function __construct(
         private PublicPageBuilder $pageBuilder,
         private GameCollectionRepository $repoGameCollection,
+        private GameCollectionBrowseRepository $repoGameCollectionBrowse,
     ) {
     }
 
@@ -32,7 +34,7 @@ class BrowseByCollectionController extends Controller
         $pageTitle = 'Browse games by collection';
         $bindings = $this->pageBuilder->build($pageTitle, PublicBreadcrumbs::browseCollectionLanding())->bindings;
 
-        $bindings['CollectionList'] = $this->repoGameCollection->getAll();
+        $bindings['CollectionList'] = $this->repoGameCollectionBrowse->allWithGameCounts();
 
         return view('public.browse.by-collection.landing', $bindings);
     }
