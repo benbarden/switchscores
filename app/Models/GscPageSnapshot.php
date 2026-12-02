@@ -11,6 +11,15 @@ class GscPageSnapshot extends Model
 
     protected $table = 'gsc_page_snapshots';
 
+    // Snapshots are fetched nightly, so one older than this means the page has dropped out of
+    // the data and its figures shouldn't be read as current (Ben, 2026-12-02)
+    const STALE_DAYS = 7;
+
+    public function isStale(): bool
+    {
+        return $this->snapshot_date->lt(now()->startOfDay()->subDays(self::STALE_DAYS));
+    }
+
     protected $fillable = [
         'page_url',
         'page_type',

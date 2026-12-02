@@ -147,7 +147,7 @@ Services should live under a clearly structured domain layer. Move each service 
 
 - `DataSources/NintendoCoUk/` - UpdateGame, Importer, Parser, Images (4 files)
 
-Done 2026-12-02: the dead `Feed/`, `Eshop/US/Loader` and `EshopUSGameService` deleted; `Game/Images` moved to `Domain\Game\PackshotDeleter`, `Game/TitleMatch` to `Domain\GameTitleMatch\TitleMatch`, `DataSources/Queries/Differences` to `Domain\DataSource\DifferencesDbQueries`; `DataQuality/QualityStats` deleted with the two data quality pages it served.
+Done 2026-12-02: the dead `Feed/`, `Eshop/US/Loader` and `EshopUSGameService` deleted; `Game/Images` moved to `Domain\Game\PackshotDeleter`, `Game/TitleMatch` to `Domain\GameTitleMatch\TitleMatch`, `DataSources/Queries/Differences` to `Domain\DataSource\DifferencesDbQueries`; `DataQuality/QualityStats` deleted with the two data quality pages it served. Later the same day, `Domain\GameTitleMatch\TitleMatch` was deleted too: its last caller moved onto `MatchRule`.
 
 ---
 

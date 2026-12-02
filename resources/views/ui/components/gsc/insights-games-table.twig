@@ -25,7 +25,7 @@
             </thead>
             <tbody>
             {% for row in rows %}
-                <tr>
+                <tr{% if isGameDetail and row.isStale() %} class="text-muted"{% endif %}>
                     <td>
                         {% if row.game_id %}
                             {% if row.game.title %}

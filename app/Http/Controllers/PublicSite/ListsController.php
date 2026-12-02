@@ -11,6 +11,7 @@ use App\Models\Console;
 use App\Domain\AffiliateCodes\Amazon;
 use App\Domain\BuyersGuide\DealPicker;
 use App\Domain\BuyersGuide\OfferStore;
+use App\Domain\BuyersGuide\UpdatedDate;
 use App\Domain\GameLists\Repository as GameListsRepository;
 use App\Domain\GameLists\DbQueries as GameListsDb;
 use App\Domain\ReviewLink\DbQueries as ReviewLinkDb;
@@ -31,6 +32,7 @@ class ListsController extends Controller
         private Amazon $affiliateAmazon,
         private OfferStore $buyersGuideOffers,
         private DealPicker $buyersGuideDeals,
+        private UpdatedDate $buyersGuideUpdatedDate,
     )
     {
     }
@@ -155,14 +157,15 @@ class ListsController extends Controller
     }
 
     /**
-     * The "Updated 7 November 2026 for Black Friday and the holidays." line, from the config.
+     * The "Updated 7 November 2026 for Black Friday and the holidays." line: the date is when the
+     * guide's config file last changed, and the note is typed in the config.
      */
     private function buyersGuideUpdated(): array
     {
-        $updated = config('buyers-guide.updated');
+        $updated = $this->buyersGuideUpdatedDate->get();
 
         return [
-            'UpdatedDate' => $updated ? \Carbon\Carbon::parse($updated)->format('j F Y') : null,
+            'UpdatedDate' => $updated?->format('j F Y'),
             'UpdatedNote' => config('buyers-guide.updated_note'),
         ];
     }

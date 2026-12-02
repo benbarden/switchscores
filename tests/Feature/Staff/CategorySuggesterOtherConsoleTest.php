@@ -69,6 +69,17 @@ class CategorySuggesterOtherConsoleTest extends TestCase
         $this->assertSame($category->name, $suggestion['category']);
     }
 
+    public function testArcadeArchives2MatchesTheSwitch1ArcadeArchivesGame()
+    {
+        $category = $this->category();
+        $this->makeGame('Arcade Archives Zqx Shot Rider', Console::ID_SWITCH_1, $category);
+
+        $suggestion = $this->suggest('Arcade Archives 2 Zqx Shot Rider', 'switch-2');
+
+        $this->assertSame($category->name, $suggestion['category']);
+        $this->assertStringContainsString('Other console: Arcade Archives Zqx Shot Rider', $suggestion['reason']);
+    }
+
     public function testASimilarTitleDoesNotMatch()
     {
         $this->makeGame('Zqx Quest I & II', Console::ID_SWITCH_2, $this->category());

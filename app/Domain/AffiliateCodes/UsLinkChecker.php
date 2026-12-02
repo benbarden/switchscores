@@ -35,9 +35,13 @@ class UsLinkChecker
      * @param iterable<Game> $games linked games with a US ASIN
      * @return array{results: array<int, array{result: AmazonLinkCheckResult, title: ?string}>, asked: int, failedBatches: string[]}
      *   results are keyed by game ID; title is Amazon's, for showing on the command output only
+     * @param ?callable(string): void $progress given a line after each batch and before each
+     *   wait after "too many requests", so a run by hand doesn't look stuck
      */
-    public function check(iterable $games): array
+    public function check(iterable $games, ?callable $progress = null): array
     {
+        $progress ??= fn(string $line) => null;
+
         $gamesByAsin = [];
         foreach ($games as $game) {
             if ($game->amazon_us_asin) {
@@ -47,16 +51,23 @@ class UsLinkChecker
 
         $results = [];
         $failedBatches = [];
+        $problems = 0;
 
-        foreach (array_chunk(array_keys($gamesByAsin), CreatorsApi::GET_ITEMS_MAX) as $i => $batch) {
+        $batches = array_chunk(array_keys($gamesByAsin), CreatorsApi::GET_ITEMS_MAX);
+        $batchCount = count($batches);
+
+        foreach ($batches as $i => $batch) {
             if ($i > 0) {
                 $this->pause($this->pauseMicroseconds);
             }
 
+            $batchLabel = 'Batch '.($i + 1).' of '.$batchCount;
+
             try {
-                $response = $this->checkBatch($batch);
+                $response = $this->checkBatch($batch, $batchLabel, $progress);
             } catch (CreatorsApiException $e) {
                 $failedBatches[] = $e->getMessage();
+                $progress($batchLabel.': failed, '.$e->getMessage());
                 continue;
             }
 
@@ -64,12 +75,18 @@ class UsLinkChecker
                 $item = $response['items'][$asin] ?? null;
                 $error = $response['errors'][$asin] ?? null;
                 foreach ($gamesByAsin[$asin] as $game) {
+                    $result = $this->result($game, $item, $error);
                     $results[$game->id] = [
-                        'result' => $this->result($game, $item, $error),
+                        'result' => $result,
                         'title' => $item['title'] ?? null,
                     ];
+                    if ($result !== AmazonLinkCheckResult::OK) {
+                        $problems++;
+                    }
                 }
             }
+
+            $progress($batchLabel.': '.count($results).' games checked, '.$problems.' problems so far');
         }
 
         return ['results' => $results, 'asked' => count($gamesByAsin), 'failedBatches' => $failedBatches];
@@ -105,7 +122,7 @@ class UsLinkChecker
         return AmazonLinkCheckResult::OK;
     }
 
-    private function checkBatch(array $batch): array
+    private function checkBatch(array $batch, string $batchLabel, callable $progress): array
     {
         for ($try = 0; ; $try++) {
             try {
@@ -114,7 +131,9 @@ class UsLinkChecker
                 if ($try >= self::RETRIES) {
                     throw $e;
                 }
-                $this->pause($this->retryPauseMicroseconds * ($try + 1));
+                $wait = $this->retryPauseMicroseconds * ($try + 1);
+                $progress($batchLabel.': too many requests, waiting '.round($wait / 1_000_000).'s (retry '.($try + 1).' of '.self::RETRIES.')');
+                $this->pause($wait);
             }
         }
     }

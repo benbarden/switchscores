@@ -39,8 +39,13 @@ class TitleMatchKey
 
         // Anything else that isn't a letter or digit is a word break
         $key = preg_replace('/[^\p{L}\p{N}]+/u', ' ', $key);
+        $key = trim($key);
 
-        return trim($key);
+        // Hamster's Switch 2 line is "Arcade Archives 2 X" for the Switch 1 "Arcade Archives X".
+        // Every "Arcade Archives 2" game is on Switch 2, so this can't merge two Switch 1 games.
+        $key = preg_replace('/^arcade archives 2 /', 'arcade archives ', $key);
+
+        return $key;
     }
 
     /**

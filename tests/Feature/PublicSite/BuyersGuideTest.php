@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\PublicSite;
 
+use App\Domain\BuyersGuide\UpdatedDate;
 use App\Enums\GameStatus;
 use App\Models\Console;
 use App\Models\Game;
@@ -31,9 +32,14 @@ class BuyersGuideTest extends TestCase
 
     private function useContent(array $hardware, array $switch2Ids, array $switch1Ids = []): void
     {
+        // The "Updated" date is the content file's modified time, so point it at a file dated
+        // 20 November 2031
+        $contentFile = tempnam(sys_get_temp_dir(), 'buyers-guide-test');
+        touch($contentFile, mktime(12, 0, 0, 11, 20, 2031));
+        $this->app->instance(UpdatedDate::class, new UpdatedDate($contentFile));
+
         config([
             'buyers-guide.year' => '2031',
-            'buyers-guide.updated' => '2031-11-20',
             'buyers-guide.updated_note' => 'for the test season',
             'buyers-guide.hardware' => $hardware,
             'buyers-guide.games.switch-2' => $switch2Ids,

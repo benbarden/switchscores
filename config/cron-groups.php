@@ -87,6 +87,7 @@ return [
             'RefreshNewsDbUpdateStats' => 'Refresh news update stats',
             'IntegrityCheckChecker' => 'Run integrity checks',
             'app:fetch-gsc-page-snapshots' => 'Fetch Google Search Console page snapshots',
+            'api:prune-request-log' => 'Delete API request log rows older than 12 months',
         ],
     ],
 

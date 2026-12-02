@@ -216,6 +216,18 @@
 
                 <h2>GSC snapshot</h2>
 
+                {% set gscLatest = GscSnapshotData|first %}
+                {% if gscLatest %}
+                    <p>
+                        <strong>As of {{ gscLatest.snapshot_date|date('j F Y') }}</strong>
+                        ({{ gscLatest.window_days }} days to that date).
+                        {% if gscLatest.isStale() %}
+                            <span class="badge bg-warning text-dark">Stale</span>
+                            <span class="text-muted">No snapshot in the last {{ constant('App\\Models\\GscPageSnapshot::STALE_DAYS') }} days, so these figures are out of date.</span>
+                        {% endif %}
+                    </p>
+                {% endif %}
+
                 {{ gscgames.insightsTable(GscSnapshotData, {view: 'game-detail'}) }}
 
             </div>

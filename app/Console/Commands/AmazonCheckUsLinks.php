@@ -10,6 +10,7 @@ use App\Domain\JobRun\CronRunContext;
 use App\Enums\AmazonLinkCheckResult;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
+use Symfony\Component\Console\Output\ConsoleOutputInterface;
 
 /**
  * Nightly: checks every linked game's Amazon US link still works, and saves what it found, so
@@ -43,7 +44,12 @@ class AmazonCheckUsLinks extends Command
         }
 
         $games = $repoLinkCheck->linkedUsWithAsin();
-        $check = $checker->check($games);
+        // A line per batch when run by hand, as a full run takes a couple of minutes. Not when run
+        // through cron:record, which saves the output to the job run: the summary is enough there.
+        $progress = $this->output->getOutput() instanceof ConsoleOutputInterface
+            ? fn(string $line) => $this->line($line)
+            : null;
+        $check = $checker->check($games, $progress);
 
         $gameIdsByResult = [];
         $titlesByAsin = [];

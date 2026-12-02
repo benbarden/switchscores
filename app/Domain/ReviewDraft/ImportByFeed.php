@@ -12,7 +12,6 @@ use App\Domain\Feed\FeedLoadException;
 use App\Domain\Feed\FeedResponse;
 use App\Domain\Feed\FeedRunOutcome;
 use App\Domain\Feed\Loader;
-use App\Domain\Feed\Importer;
 use App\Domain\PartnerFeedLink\RunRepository;
 
 use App\Domain\Game\Repository as RepoGame;
@@ -21,7 +20,7 @@ use App\Domain\ReviewDraft\Director as ReviewDraftDirector;
 use App\Domain\ReviewDraft\Repository as RepoReviewDraft;
 use App\Domain\ReviewSite\Repository as ReviewSiteRepository;
 use App\Domain\Url\StripUtm;
-use App\Domain\GameTitleMatch\TitleMatch as GameTitleMatch;
+use App\Domain\GameTitleMatch\MatchRule;
 
 use App\Exceptions\Review\AlreadyImported;
 use App\Exceptions\Review\FeedUrlPrefixNotMatched;
@@ -418,18 +417,15 @@ class ImportByFeed
         // Special rules for Digitally Downloaded
         if ($this->reviewSite->name == 'Digitally Downloaded') {
 
-            $serviceTitleMatch = new GameTitleMatch();
-
             $titleMatchRulePattern = $this->partnerFeedLink->title_match_rule_pattern;
             $titleMatchIndex = $this->partnerFeedLink->title_match_rule_index;
 
             if ($titleMatchRulePattern && ($titleMatchIndex != null)) {
 
-                // New method
-                $serviceTitleMatch->setMatchRule($titleMatchRulePattern);
-                $serviceTitleMatch->prepareMatchRule();
-                $serviceTitleMatch->setMatchIndex($titleMatchIndex);
-                $parsedTitle = $serviceTitleMatch->generate($itemTitle);
+                // The parsed title itself, not generateMatch()'s array, so an empty match still
+                // counts as no match
+                $matchRule = new MatchRule($titleMatchRulePattern, $titleMatchIndex);
+                $parsedTitle = $matchRule->generateMatch($itemTitle) ? $matchRule->getParsedTitle() : null;
 
                 // Can we find a game from this title?
                 // NB. If there's no match, we'll skip this item altogether

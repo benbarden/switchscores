@@ -45,7 +45,7 @@ Route::controller('PublicSite\Console\TopRatedController')->group(function () {
     Route::get('/c/{console:slug?}/top-rated', 'landing')->name('console.topRated.landing');
     Route::get('/c/{console:slug?}/top-rated/all-time', 'allTime')->name('console.topRated.allTime');
     Route::get('/c/{console:slug?}/top-rated/all-time/page/{page}', 'allTimePage')->name('console.topRated.allTime.page');
-    Route::get('/c/{console:slug?}/top-rated/by-year/{year}', 'byYear')->name('console.topRated.byYear');
+    Route::get('/c/{console:slug?}/top-rated/by-year/{year}', 'byYear')->name('console.topRated.byYear')->whereNumber('year');
 });
 // Browse (merged console view - POC)
 Route::controller('PublicSite\Browse\BrowseByCategoryController')->group(function () {
@@ -89,8 +89,10 @@ Route::controller('PublicSite\Console\BrowseByTagController')->group(function ()
 // These must appear after the other console links
 Route::middleware('throttle:60,1')->controller('PublicSite\Console\BrowseByDateController')->group(function () {
     Route::get('/c/{console:slug?}/date', 'byDate')->name('console.byDate');
-    Route::get('/c/{console:slug?}/{year}', 'byYear')->name('console.byYear');
-    Route::get('/c/{console:slug?}/{year}/{month}', 'byMonth')->name('console.byMonth');
+    // Number-only, so junk (including injection probes) gets a 404 here rather than a 500
+    // from the controller, which used to compare the raw string against the allowed years.
+    Route::get('/c/{console:slug?}/{year}', 'byYear')->name('console.byYear')->whereNumber('year');
+    Route::get('/c/{console:slug?}/{year}/{month}', 'byMonth')->name('console.byMonth')->whereNumber(['year', 'month']);
 });
 
 // Main game pages
@@ -135,10 +137,10 @@ Route::middleware('throttle:60,1')->controller('PublicSite\Games\GameShowControl
 Route::redirect('/top-rated', '/c/switch-1/top-rated', 301)->name('topRated.landing');
 Route::redirect('/top-rated/all-time', '/c/switch-1/top-rated/all-time', 301)->name('topRated.allTime');
 Route::redirect('/top-rated/all-time/page/{page}', '/c/switch-1/top-rated/all-time/page/{page}', 301)->name('topRated.allTime.page');
-Route::redirect('/top-rated/by-year/{year}', '/c/switch-1/top-rated/by-year/{year}', 301)->name('topRated.byYear');
+Route::redirect('/top-rated/by-year/{year}', '/c/switch-1/top-rated/by-year/{year}', 301)->name('topRated.byYear')->whereNumber('year');
 
 /* Reviews */
-Route::redirect('/reviews/{year}', '/c/switch-1/{year}')->name('reviews.landing.byYear');
+Route::redirect('/reviews/{year}', '/c/switch-1/{year}')->name('reviews.landing.byYear')->whereNumber('year');
 
 /* Partners */
 Route::get('/partners', 'PublicSite\PartnersController@landing')->name('partners.landing');
@@ -156,7 +158,7 @@ Route::get('/partners/games-company/{linkTitle}', 'PublicSite\GamesCompaniesCont
 
 /* News */
 Route::get('/news', 'PublicSite\NewsController@landing')->name('news.landing');
-Route::get('/news/database-updates/{year}/{week}', 'PublicSite\NewsController@databaseUpdates')->name('news.databaseUpdates');
+Route::get('/news/database-updates/{year}/{week}', 'PublicSite\NewsController@databaseUpdates')->name('news.databaseUpdates')->whereNumber(['year', 'week']);
 Route::get('/news/database-updates', 'PublicSite\NewsController@databaseUpdatesLanding')->name('news.databaseUpdates.landing');
 //Route::get('/news/archive', 'PublicSite\NewsController@landingArchive')->name('news.archive');
 Route::get('/news/category/{linkName}', 'PublicSite\NewsController@categoryLanding')->name('news.category.landing');

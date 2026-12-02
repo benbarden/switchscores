@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers\Api\Game;
 
-use App\Domain\GameTitleMatch\TitleMatch as GameTitleMatch;
-
 use App\Domain\Game\Repository as GameRepository;
 use App\Domain\DataSource\NintendoCoUk\Repository as DataSourceRepository;
 
@@ -50,34 +48,5 @@ class TitleMatch
         }
 
         return response()->json(['gameId' => null], 200);
-    }
-
-    public function getByTitle()
-    {
-        $request = request();
-
-        $title = $request->title;
-        $matchRule = $request->matchRule;
-        $matchIndex = $request->matchIndex;
-
-        if (!$title) {
-            return response()->json(['error' => 'Missing data: title'], 400);
-        }
-        if (!$matchRule) {
-            $matchRule = '';
-            $matchIndex = 0;
-        }
-
-        $serviceTitleMatch = new GameTitleMatch();
-        $serviceTitleMatch->setMatchRule($matchRule);
-        $serviceTitleMatch->setMatchIndex($matchIndex);
-        $matchedTitle = $serviceTitleMatch->generate($title);
-
-        $game = $this->repoGame->getByTitle($matchedTitle);
-        if ($game) {
-            return response()->json(['id' => $game->id], 200);
-        } else {
-            return response()->json(['message' => 'Not found'], 200);
-        }
     }
 }

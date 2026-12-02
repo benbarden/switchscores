@@ -4,7 +4,8 @@
  * Buyer's guide content: /buyers-guide/us and /buyers-guide/uk.
  *
  * The page stays at the same URL from year to year, so updating it means editing this file:
- * change the year, the updated date and note, the hardware and the game picks.
+ * change the year, the updated note, the hardware and the game picks. The "Updated" date on the
+ * page is when this file last changed (BuyersGuide\UpdatedDate), so it isn't typed here.
  *
  * Hardware is listed by Amazon product code (ASIN) for each region. An item with no code for a
  * region is left off that region's page; UK codes are found by hand, as the Creators API only
@@ -21,8 +22,8 @@ return [
     'year' => '2026',
 
     // Shown under the heading: "Updated 15 November 2026 for Black Friday and the holidays."
-    // Change the note with the season, e.g. leave it empty after Christmas.
-    'updated' => '2026-11-15',
+    // The date is when this file last changed. Change the note with the season, e.g. leave it
+    // empty after Christmas.
     'updated_note' => 'for Black Friday and the holidays',
 
     // Deals at the top of the US page: guide items Amazon US has on offer, from the hourly

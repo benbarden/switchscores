@@ -103,6 +103,19 @@ class TitleMatchKeyTest extends TestCase
         );
     }
 
+    public function testArcadeArchives2MatchesArcadeArchives()
+    {
+        $this->assertSameGame('Arcade Archives 2 Shot Rider', 'Arcade Archives Shot Rider');
+        $this->assertSameGame('ARCADE ARCHIVES 2 SHOT RIDER', 'Arcade Archives Shot Rider');
+    }
+
+    public function testArcadeArchives2OnlyChangesThePrefix()
+    {
+        // Not a game called "2 ..." in the middle of a title, and not the series name on its own
+        $this->assertSame('some game arcade archives 2 x', $this->key('Some Game: Arcade Archives 2 X'));
+        $this->assertSame('arcade archives 2', $this->key('Arcade Archives 2'));
+    }
+
     public function testKeyShape()
     {
         $this->assertSame(

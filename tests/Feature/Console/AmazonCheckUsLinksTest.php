@@ -220,6 +220,46 @@ class AmazonCheckUsLinksTest extends TestCase
         $this->assertCount(4, Http::recorded(fn(Request $request) => $request->url() === CreatorsApi::GET_ITEMS_URL));
     }
 
+    public function testProgressIsReportedForEachBatch()
+    {
+        $this->fakeGetItems([$this->item('B0CHECK001', 'Gone Game - Nintendo Switch', ['OUT_OF_STOCK'])]);
+
+        $games = [];
+        for ($i = 1; $i <= 12; $i++) {
+            $games[] = $this->game($i, sprintf('B0CHECK%03d', $i));
+        }
+        $lines = [];
+        $this->checker()->check($games, function (string $line) use (&$lines) {
+            $lines[] = $line;
+        });
+
+        // Batch 1: game 1 out of stock, 2-10 not returned. Batch 2: 11 and 12 not returned.
+        $this->assertSame([
+            'Batch 1 of 2: 10 games checked, 10 problems so far',
+            'Batch 2 of 2: 12 games checked, 12 problems so far',
+        ], $lines);
+    }
+
+    public function testProgressIsReportedBeforeWaitingAfterTooManyRequests()
+    {
+        Http::fake([
+            CreatorsApi::TOKEN_URL => Http::response(['access_token' => 'test-token', 'expires_in' => 3600]),
+            CreatorsApi::GET_ITEMS_URL => Http::sequence()
+                ->push([], 429)
+                ->push(['itemsResult' => ['items' => [$this->item('B0CHECK001', 'Fine Game - Nintendo Switch', ['IN_STOCK'])]]]),
+        ]);
+
+        $lines = [];
+        $this->checker()->check([$this->game(1, 'B0CHECK001')], function (string $line) use (&$lines) {
+            $lines[] = $line;
+        });
+
+        $this->assertSame([
+            'Batch 1 of 1: too many requests, waiting 0s (retry 1 of 3)',
+            'Batch 1 of 1: 1 games checked, 0 problems so far',
+        ], $lines);
+    }
+
     public function testCheckItemsTakesAtMostTenAsins()
     {
         $this->expectException(\InvalidArgumentException::class);
@@ -262,5 +302,18 @@ class AmazonCheckUsLinksTest extends TestCase
         $this->assertStringContainsString('credentials are not set', Artisan::output());
 
         Http::assertNothingSent();
+    }
+
+    public function testCommandRunThroughArtisanCallLeavesOutTheProgressLines()
+    {
+        // cron:record runs commands this way and saves the output, so it gets the summary only
+        $this->fakeGetItems([]);
+        $this->app->instance(UsLinkChecker::class, $this->checker()); // no pauses
+
+        Artisan::call('amazon:check-us-links', ['--dry-run' => true]);
+
+        $output = Artisan::output();
+        $this->assertStringContainsString('Amazon US link check (dry run, nothing saved)', $output);
+        $this->assertStringNotContainsString('Batch 1 of', $output);
     }
 }
