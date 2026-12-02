@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 
 use App\Domain\View\Breadcrumbs\PublicBreadcrumbs;
 use App\Domain\View\PageBuilders\PublicPageBuilder;
+use App\Domain\View\BrowseText;
 use App\Domain\Category\Repository as CategoryRepository;
 use App\Domain\Category\Repository\CategoryBrowseRepository;
 use App\Models\Console;
@@ -49,7 +50,7 @@ class BrowseByCategoryController extends Controller
         $consoleId    = $this->resolveConsoleId($request);
         $consoleSlug  = $request->get('console');
 
-        $pageTitle = $categoryName.' games';
+        $pageTitle = BrowseText::gamesLabel($categoryName);
 
         if ($category->parent_id) {
             $categoryParent = $this->repoCategory->find($category->parent_id);
@@ -88,7 +89,7 @@ class BrowseByCategoryController extends Controller
         $consoleId    = $this->resolveConsoleId($request);
         $consoleSlug  = $request->get('console');
 
-        $pageTitle = 'List of '.$categoryName.' games';
+        $pageTitle = 'List of '.BrowseText::gamesLabel($categoryName);
 
         if ($category->parent_id) {
             $categoryParent = $this->repoCategory->find($category->parent_id);
@@ -99,6 +100,8 @@ class BrowseByCategoryController extends Controller
 
         $bindings['Category']    = $category;
         $bindings['ConsoleSlug'] = $consoleSlug;
+        $bindings['GamesLabel']  = BrowseText::gamesLabel($categoryName);
+        $bindings['MetaDescription'] = BrowseText::listMetaDescription($categoryName);
 
         // Filters
         $allowedFilters = ['ranked', 'hidden', 'noreviews'];

@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 
 use App\Domain\View\Breadcrumbs\PublicBreadcrumbs;
 use App\Domain\View\PageBuilders\PublicPageBuilder;
+use App\Domain\View\BrowseText;
 use App\Domain\GameCollection\Repository as GameCollectionRepository;
 use App\Domain\GameCollection\Repository\GameCollectionBrowseRepository;
 use App\Models\Console;
@@ -49,7 +50,7 @@ class BrowseByCollectionController extends Controller
         $consoleId      = $this->resolveConsoleId($request);
         $consoleSlug    = $request->get('console');
 
-        $pageTitle = $collectionName.' games';
+        $pageTitle = BrowseText::gamesLabel($collectionName);
         $bindings = $this->pageBuilder->build($pageTitle, PublicBreadcrumbs::browseCollectionPage($collectionName))->bindings;
 
         $bindings['GameCollection'] = $gameCollection;
@@ -80,11 +81,13 @@ class BrowseByCollectionController extends Controller
         $consoleId      = $this->resolveConsoleId($request);
         $consoleSlug    = $request->get('console');
 
-        $pageTitle = 'List of '.$collectionName.' games';
+        $pageTitle = 'List of '.BrowseText::gamesLabel($collectionName);
         $bindings = $this->pageBuilder->build($pageTitle, PublicBreadcrumbs::browseCollectionList($collectionName, $gameCollection->link_title))->bindings;
 
         $bindings['GameCollection'] = $gameCollection;
         $bindings['ConsoleSlug']    = $consoleSlug;
+        $bindings['GamesLabel']     = BrowseText::gamesLabel($collectionName);
+        $bindings['MetaDescription'] = BrowseText::listMetaDescription($collectionName);
 
         $allowedFilters = ['ranked', 'hidden', 'noreviews'];
         $filter = $request->get('filter', 'ranked');

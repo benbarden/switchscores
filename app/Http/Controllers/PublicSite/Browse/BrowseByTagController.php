@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 
 use App\Domain\View\Breadcrumbs\PublicBreadcrumbs;
 use App\Domain\View\PageBuilders\PublicPageBuilder;
+use App\Domain\View\BrowseText;
 use App\Domain\Tag\Repository as TagRepository;
 use App\Domain\TagCategory\Repository as TagCategoryRepository;
 use App\Models\Console;
@@ -49,7 +50,7 @@ class BrowseByTagController extends Controller
         $consoleId   = $this->resolveConsoleId($request);
         $consoleSlug = $request->get('console');
 
-        $pageTitle = $tagName.' games';
+        $pageTitle = BrowseText::gamesLabel($tagName);
         $bindings = $this->pageBuilder->build($pageTitle, PublicBreadcrumbs::browseTagPage($tagName))->bindings;
 
         $bindings['Tag']         = $tag;
@@ -80,11 +81,13 @@ class BrowseByTagController extends Controller
         $consoleId   = $this->resolveConsoleId($request);
         $consoleSlug = $request->get('console');
 
-        $pageTitle = 'List of '.$tagName.' games';
+        $pageTitle = 'List of '.BrowseText::gamesLabel($tagName);
         $bindings = $this->pageBuilder->build($pageTitle, PublicBreadcrumbs::browseTagList($tagName, $tag->link_title))->bindings;
 
         $bindings['Tag']         = $tag;
         $bindings['ConsoleSlug'] = $consoleSlug;
+        $bindings['GamesLabel']  = BrowseText::gamesLabel($tagName);
+        $bindings['MetaDescription'] = BrowseText::listMetaDescription($tagName);
 
         $allowedFilters = ['ranked', 'hidden', 'noreviews'];
         $filter = $request->get('filter', 'ranked');

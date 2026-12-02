@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 
 use App\Domain\View\Breadcrumbs\PublicBreadcrumbs;
 use App\Domain\View\PageBuilders\PublicPageBuilder;
+use App\Domain\View\BrowseText;
 use App\Domain\GameSeries\Repository as GameSeriesRepository;
 use App\Domain\GameSeries\Repository\GameSeriesBrowseRepository;
 use App\Models\Console;
@@ -49,7 +50,7 @@ class BrowseBySeriesController extends Controller
         $consoleId  = $this->resolveConsoleId($request);
         $consoleSlug = $request->get('console');
 
-        $pageTitle = $seriesName.' games';
+        $pageTitle = BrowseText::gamesLabel($seriesName);
         $bindings = $this->pageBuilder->build($pageTitle, PublicBreadcrumbs::browseSeriesPage($seriesName))->bindings;
 
         $bindings['GameSeries']  = $gameSeries;
@@ -80,11 +81,13 @@ class BrowseBySeriesController extends Controller
         $consoleId  = $this->resolveConsoleId($request);
         $consoleSlug = $request->get('console');
 
-        $pageTitle = 'List of '.$seriesName.' games';
+        $pageTitle = 'List of '.BrowseText::gamesLabel($seriesName);
         $bindings = $this->pageBuilder->build($pageTitle, PublicBreadcrumbs::browseSeriesList($seriesName, $gameSeries->link_title))->bindings;
 
         $bindings['GameSeries']  = $gameSeries;
         $bindings['ConsoleSlug'] = $consoleSlug;
+        $bindings['GamesLabel']  = BrowseText::gamesLabel($seriesName);
+        $bindings['MetaDescription'] = BrowseText::listMetaDescription($seriesName);
 
         $allowedFilters = ['ranked', 'hidden', 'noreviews'];
         $filter = $request->get('filter', 'ranked');

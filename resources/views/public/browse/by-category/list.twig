@@ -7,6 +7,12 @@
 
     <div class="category-list-page">
 
+        <p class="category-intro">
+            This is the full list of {{ GamesLabel }}. For the highlights, see the
+            <a href="{{ route('browse.byCategory.page', {'category': Category.link_title})
+                ~ (ConsoleSlug ? '?console=' ~ ConsoleSlug : '') }}">{{ GamesLabel }} overview</a>.
+        </p>
+
         <div class="filter-bar">
             <a class="filter-pill {{ ConsoleSlug is null ? 'active' }}"
                href="{{ route('browse.byCategory.list', {'category': Category.link_title}) }}?filter={{ filter }}&sort={{ sort }}">
