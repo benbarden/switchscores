@@ -58,11 +58,6 @@ class Repository
         }
     }
 
-    public function countUnprocessed()
-    {
-        return ReviewDraft::whereNull('process_status')->orderBy('id', 'asc')->count();
-    }
-
     public function getUnprocessed()
     {
         return ReviewDraft::whereNull('process_status')->orderBy('id', 'asc')->get();

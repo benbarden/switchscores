@@ -30,6 +30,8 @@ class AffiliatesController extends Controller
 {
     use AuthorizesRequests, DispatchesJobs, ValidatesRequests;
 
+    public const FROM_US_LINK_CHECK = 'us-link-check';
+
     public function __construct(
         private StaffPageBuilder $pageBuilder,
         private GameRepository $repoGame,
@@ -181,6 +183,10 @@ class AffiliatesController extends Controller
         $pageTitle = 'Edit game affiliates: '.$gameData->title;
         $bindings = $this->pageBuilder->build($pageTitle, StaffBreadcrumbs::gamesDetailSubpage($pageTitle, $gameData))->bindings;
 
+        // Opened from the Amazon US link check: go back there after saving, so staff can work
+        // through the list. Only this fixed value is accepted, never a URL.
+        $fromLinkCheck = $request->input('from') === self::FROM_US_LINK_CHECK;
+
         if ($request->isMethod('post')) {
 
             $bindings['FormMode'] = 'edit-post';
@@ -192,7 +198,9 @@ class AffiliatesController extends Controller
             ]);
 
             if ($validator->fails()) {
-                return redirect(route('staff.games.editAffiliates', ['gameId' => $gameId]))
+                $editParams = ['gameId' => $gameId];
+                if ($fromLinkCheck) $editParams['from'] = self::FROM_US_LINK_CHECK;
+                return redirect(route('staff.games.editAffiliates', $editParams))
                     ->withErrors($validator)
                     ->withInput();
             }
@@ -212,6 +220,9 @@ class AffiliatesController extends Controller
             $this->repoGame->clearCacheCoreData($gameId);
 
             // Done
+            if ($fromLinkCheck) {
+                return redirect(route('staff.games.affiliates.usLinkCheck'));
+            }
             return redirect('/staff/games/detail/'.$gameId.'?lastaction=edit&lastgameid='.$gameId);
 
         } else {
@@ -222,6 +233,7 @@ class AffiliatesController extends Controller
 
         $bindings['GameData'] = $gameData;
         $bindings['GameId'] = $gameId;
+        $bindings['FromParam'] = $fromLinkCheck ? self::FROM_US_LINK_CHECK : null;
         $bindings['AmazonSearchUk'] = $this->affiliateAmazon->staffSearchUrl($gameData, 'uk');
         $bindings['AmazonSearchUs'] = $this->affiliateAmazon->staffSearchUrl($gameData, 'us');
 

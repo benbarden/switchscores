@@ -4,6 +4,22 @@
 
 {% block page_inner %}
 
+{% if ListTab is defined and ListTab %}
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link{% if ListTab == 'pending' %} active{% endif %}" href="{{ route('staff.reviews.review-drafts.showPending') }}">Pending ({{ PendingCount }})</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link{% if ListTab == 'held' %} active{% endif %}" href="{{ route('staff.reviews.review-drafts.showHeld') }}">Held ({{ HeldCount }})</a>
+    </li>
+</ul>
+{% if ListTab == 'held' %}
+    <p class="text-muted">Checked and put aside, usually because the game isn't in the database yet. They're still matched every night, and leave this list once the game is added and the review is created.</p>
+{% endif %}
+{% endif %}
+
+{% set showHeldSince = ListTab is defined and ListTab == 'held' %}
+
 {% if ReviewDraftItems.count > 0 %}
 
 <table class="table data-sortable table-sm table-responsive">
@@ -15,6 +31,9 @@
             <th class="text-left">Site</th>
             <th class="text-center">Game</th>
             <th class="text-center">Score</th>
+            {% if showHeldSince %}
+                <th class="text-center">Held since</th>
+            {% endif %}
             <th class="text-center"></th>
         </tr>
     </thead>
@@ -60,8 +79,26 @@
                         {% endif %}
                     {% endif %}
                 </td>
-                <td class="text-center">
+                {% if showHeldSince %}
+                    <td class="text-center">
+                        <small>
+                            {{ item.held_at|date('Y-m-d') }}
+                        </small>
+                    </td>
+                {% endif %}
+                <td class="text-center text-nowrap">
                     <a href="{{ route('staff.reviews.review-drafts.edit', {'itemId': item.id}) }}">Edit</a>
+                    {% if ListTab is defined and ListTab == 'pending' %}
+                        <form class="d-inline ms-2" method="post" action="{{ route('staff.reviews.review-drafts.hold', {'itemId': item.id}) }}">
+                            {{ csrf_field() }}
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Hold</button>
+                        </form>
+                    {% elseif showHeldSince %}
+                        <form class="d-inline ms-2" method="post" action="{{ route('staff.reviews.review-drafts.release', {'itemId': item.id}) }}">
+                            {{ csrf_field() }}
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Release</button>
+                        </form>
+                    {% endif %}
                 </td>
             </tr>
         {% endfor %}
@@ -84,6 +121,9 @@
                 { "orderable": false },
                 { "orderable": false },
                 { "orderable": false },
+                {% if showHeldSince %}
+                null,
+                {% endif %}
                 { "orderable": false }
             ]
         });

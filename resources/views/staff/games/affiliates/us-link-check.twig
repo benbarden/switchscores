@@ -28,7 +28,7 @@
                     <td class="text-nowrap">
                         <a class="btn btn-outline-secondary btn-sm" href="{{ row.amazonUrl }}" target="_blank" rel="noopener">View</a>
                         <a class="btn btn-outline-secondary btn-sm" href="{{ row.searchUrl }}" target="_blank" rel="noopener">Search</a>
-                        <a class="btn btn-primary btn-sm" href="{{ route('staff.games.editAffiliates', {'gameId': row.game.id}) }}">Edit</a>
+                        <a class="btn btn-primary btn-sm" href="{{ route('staff.games.editAffiliates', {'gameId': row.game.id, 'from': 'us-link-check'}) }}">Edit</a>
                         {% if mode == 'check' %}
                             <form class="d-inline" method="post" action="{{ route('staff.games.affiliates.usLinkCheck.markOk', {'gameId': row.game.id}) }}">
                                 {{ csrf_field() }}

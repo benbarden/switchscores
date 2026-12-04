@@ -38,7 +38,11 @@ class ReviewDraft extends Model
      */
     protected $fillable = [
         'source', 'site_id', 'feed_link_id', 'user_id', 'game_id', 'item_url', 'item_title', 'parsed_title',
-        'item_date', 'item_rating', 'parse_status', 'process_status', 'review_link_id'
+        'item_date', 'item_rating', 'parse_status', 'process_status', 'review_link_id', 'held_at'
+    ];
+
+    protected $casts = [
+        'held_at' => 'datetime',
     ];
 
     public function site()

@@ -259,6 +259,59 @@ class AmazonLinkCheckPagesTest extends TestCase
         }
     }
 
+    public function testEditFromTheLinkCheckGoesBackToTheLinkCheck()
+    {
+        $game = $this->makeGame(AmazonLinkCheckResult::CONSOLE_MISMATCH);
+        $fields = [
+            'amazon_uk_asin' => '', 'amazon_uk_link' => '', 'amazon_uk_status' => 'unchecked',
+            'amazon_us_asin' => 'B0ZQXNEW04', 'amazon_us_link' => '', 'amazon_us_status' => 'linked',
+        ];
+        $editUrl = route('staff.games.editAffiliates', ['gameId' => $game->id, 'from' => 'us-link-check']);
+
+        // The list's Edit link says where it came from, and the form carries it
+        $this->actingAs($this->owner())
+            ->get(route('staff.games.affiliates.usLinkCheck'))
+            ->assertSee(e($editUrl), false);
+        $this->actingAs($this->owner())
+            ->get($editUrl)
+            ->assertSee('name="from" value="us-link-check"', false);
+
+        $this->actingAs($this->owner())
+            ->post(route('staff.games.editAffiliates', ['gameId' => $game->id]), $fields + ['from' => 'us-link-check'])
+            ->assertRedirect(route('staff.games.affiliates.usLinkCheck'));
+    }
+
+    public function testEditFromAnywhereElseGoesToGameDetail()
+    {
+        $game = $this->makeGame(AmazonLinkCheckResult::CONSOLE_MISMATCH);
+        $url = route('staff.games.editAffiliates', ['gameId' => $game->id]);
+        $fields = [
+            'amazon_uk_asin' => '', 'amazon_uk_link' => '', 'amazon_uk_status' => 'unchecked',
+            'amazon_us_asin' => 'B0ZQXNEW05', 'amazon_us_link' => '', 'amazon_us_status' => 'linked',
+        ];
+        $detail = '/staff/games/detail/'.$game->id.'?lastaction=edit&lastgameid='.$game->id;
+
+        $this->actingAs($this->owner())->post($url, $fields)->assertRedirect($detail);
+
+        // Anything but the link check's own value is ignored, so it can't send staff elsewhere
+        $this->actingAs($this->owner())
+            ->post($url, $fields + ['from' => 'https://example.com/'])
+            ->assertRedirect($detail);
+    }
+
+    public function testInvalidAsinFromTheLinkCheckKeepsTheWayBack()
+    {
+        $game = $this->makeGame(AmazonLinkCheckResult::CONSOLE_MISMATCH);
+
+        $this->actingAs($this->owner())
+            ->post(route('staff.games.editAffiliates', ['gameId' => $game->id]), [
+                'amazon_uk_asin' => '', 'amazon_uk_link' => '', 'amazon_uk_status' => 'unchecked',
+                'amazon_us_asin' => 'not an asin', 'amazon_us_link' => '', 'amazon_us_status' => 'linked',
+                'from' => 'us-link-check',
+            ])
+            ->assertRedirect(route('staff.games.editAffiliates', ['gameId' => $game->id, 'from' => 'us-link-check']));
+    }
+
     public function testQuickSaveOfANewAsinClearsTheCheckResult()
     {
         $game = $this->makeGame(AmazonLinkCheckResult::INVALID);

@@ -12,7 +12,7 @@ use App\Domain\FeaturedGame\Repository as FeaturedGameRepository;
 use App\Domain\GameLists\Repository as GameListsRepository;
 use App\Domain\Game\Repository\GameCategorisationRepository;
 use App\Domain\Game\Repository\GameStatsRepository;
-use App\Domain\ReviewDraft\Repository as ReviewDraftRepository;
+use App\Domain\ReviewDraft\Repository\HoldingRepository as ReviewDraftHoldingRepository;
 use App\Domain\User\Repository as UserRepository;
 use App\Domain\User\SignupSuspicion;
 use App\Domain\GamePublisher\DbQueries as GamePublisherDbQueries;
@@ -32,7 +32,7 @@ class IndexController extends Controller
         private GameStatsRepository $repoGameStats,
         private GameCategorisationRepository $repoGameCategorisation,
         private GameListsRepository $repoGameLists,
-        private ReviewDraftRepository $repoReviewDraft,
+        private ReviewDraftHoldingRepository $repoReviewDraftHolding,
         private QuickReviewRepository $repoQuickReview,
         private UserRepository $repoUser,
         private GamePublisherDbQueries $dbGamePublisher,
@@ -54,7 +54,7 @@ class IndexController extends Controller
         // Needs attention (#163): queue counts feed the tiles, which add age and state
         $pendingQuickReview = $this->repoQuickReview->byStatus(QuickReview::STATUS_PENDING);
         $bindings['AttentionTiles'] = $this->attentionTiles->build(auth()->user(), [
-            'reviewDrafts' => $this->repoReviewDraft->countUnprocessed(),
+            'reviewDrafts' => $this->repoReviewDraftHolding->countPending(),
             'quickReviews' => count($pendingQuickReview),
             'featuredGames' => $this->repoFeaturedGames->countPending(),
             'contact' => $this->repoContact->countNewSubmissions(),

@@ -22,7 +22,8 @@ class DbQueries
 {
     public function oldestUnprocessedReviewDraft(): ?Carbon
     {
-        return $this->asCarbon(ReviewDraft::whereNull('process_status')->min('created_at'));
+        // Held drafts have been looked at, so they don't count as waiting
+        return $this->asCarbon(ReviewDraft::whereNull('process_status')->whereNull('held_at')->min('created_at'));
     }
 
     public function oldestPendingQuickReview(): ?Carbon

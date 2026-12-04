@@ -9,6 +9,9 @@
 
     <form class="form-horizontal" role="form" method="post" action="{{ route('staff.games.editAffiliates', {'gameId': GameId}) }}">
         {{ csrf_field() }}
+        {% if FromParam %}
+            <input type="hidden" name="from" value="{{ FromParam }}">
+        {% endif %}
 
         <div class="row">
 

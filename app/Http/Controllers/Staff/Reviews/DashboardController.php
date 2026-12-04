@@ -9,7 +9,7 @@ use App\Domain\View\PageBuilders\StaffPageBuilder;
 
 use App\Domain\QuickReview\Repository as QuickReviewRepository;
 use App\Domain\Game\Repository\GameStatsRepository;
-use App\Domain\ReviewDraft\Repository as ReviewDraftRepository;
+use App\Domain\ReviewDraft\Repository\HoldingRepository as ReviewDraftHoldingRepository;
 use App\Domain\ReviewDraft\Stats as ReviewDraftStats;
 use App\Domain\Unranked\Repository as UnrankedRepository;
 use App\Domain\ReviewLink\Stats as ReviewLinkStats;
@@ -23,7 +23,7 @@ class DashboardController extends Controller
     public function __construct(
         private StaffPageBuilder $pageBuilder,
         private GameStatsRepository $repoGameStats,
-        private ReviewDraftRepository $repoReviewDraft,
+        private ReviewDraftHoldingRepository $repoReviewDraftHolding,
         private QuickReviewRepository $repoQuickReview,
         private ReviewDraftStats $statsReviewDraft,
         private UnrankedRepository $repoUnranked,
@@ -41,7 +41,7 @@ class DashboardController extends Controller
         $allowedYears = resolve('Domain\GameCalendar\AllowedDates')->releaseYears();
 
         // Action lists
-        $bindings['ReviewDraftUnprocessedCount'] = $this->repoReviewDraft->countUnprocessed();
+        $bindings['ReviewDraftUnprocessedCount'] = $this->repoReviewDraftHolding->countPending();
         $pendingQuickReview = $this->repoQuickReview->byStatus(QuickReview::STATUS_PENDING);
         $bindings['PendingQuickReviewCount'] = count($pendingQuickReview);
 
