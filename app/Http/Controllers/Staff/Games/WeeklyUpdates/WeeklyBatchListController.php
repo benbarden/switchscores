@@ -833,6 +833,22 @@ class WeeklyBatchListController extends Controller
             ];
         }
 
+        // Strongest suggestions first: by confidence band, then score. The band comes first because
+        // a tie returns no suggestion but keeps its score, and those rows belong at the bottom.
+        // Rows that are level keep the list's own order.
+        $confidenceRank = ['high' => 0, 'medium' => 1, 'low' => 2, 'none' => 3];
+        $position = 0;
+        $listOrder = [];
+        foreach ($activeItems as $item) {
+            $listOrder[$item->id] = $position++;
+        }
+        $activeItems = $activeItems->sort(function ($a, $b) use ($suggestionMeta, $confidenceRank, $listOrder) {
+            $metaA = $suggestionMeta[$a->id];
+            $metaB = $suggestionMeta[$b->id];
+            return [$confidenceRank[$metaA['confidence']] ?? 3, -$metaA['score'], $listOrder[$a->id]]
+                <=> [$confidenceRank[$metaB['confidence']] ?? 3, -$metaB['score'], $listOrder[$b->id]];
+        })->values();
+
         // Build grouped category list for the dropdown
         $allCategories  = $this->repoCategory->getAll();
         $topLevel       = $allCategories->whereNull('parent_id')->sortBy('name');

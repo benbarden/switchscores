@@ -118,6 +118,48 @@ class WeeklyBatchListPagesTest extends TestCase
         $this->assertSame(WeeklyBatchItem::STATUS_READY, $ready->fresh()->item_status);
     }
 
+    public function testCategoriesPutTheStrongestSuggestionsFirst()
+    {
+        // Created in list order; the suggester is faked so each title gets a known result
+        $suggestions = [
+            'Zqx Cat None' => ['category' => null, 'confidence' => 'none', 'score' => 0],
+            'Zqx Cat Low' => ['category' => 'Puzzle', 'confidence' => 'low', 'score' => 2],
+            'Zqx Cat Tied' => ['category' => null, 'confidence' => 'none', 'score' => 4],
+            'Zqx Cat High 5' => ['category' => 'Racing', 'confidence' => 'high', 'score' => 5],
+            'Zqx Cat Medium' => ['category' => 'Action', 'confidence' => 'medium', 'score' => 3],
+            'Zqx Cat High 9' => ['category' => 'Party', 'confidence' => 'high', 'score' => 9],
+            'Zqx Cat High 5 Later' => ['category' => 'Sports', 'confidence' => 'high', 'score' => 5],
+        ];
+        $sortOrder = 0;
+        $ids = [];
+        foreach (array_keys($suggestions) as $title) {
+            $ids[$title] = $this->makeItem($title, [
+                'item_status' => WeeklyBatchItem::STATUS_CATEGORY_PENDING, 'sort_order' => $sortOrder++,
+            ])->id;
+        }
+        $this->mock(\App\Domain\WeeklyBatch\CategorySuggester::class, function ($mock) use ($suggestions) {
+            $mock->shouldReceive('suggest')->andReturnUsing(
+                fn($item) => $suggestions[$item->title] + ['reason' => '']
+            );
+        });
+
+        $html = $this->actingAs($this->owner())->get($this->listUrl('categories'))->assertOk()->getContent();
+
+        // Band first, then score; a tie has a score but no suggestion, so it goes with the nones.
+        // Level rows keep the list's order.
+        $expected = [
+            'Zqx Cat High 9', 'Zqx Cat High 5', 'Zqx Cat High 5 Later', 'Zqx Cat Medium',
+            'Zqx Cat Low', 'Zqx Cat Tied', 'Zqx Cat None',
+        ];
+        $positions = array_map(fn($title) => strpos($html, 'data-item-id="'.$ids[$title].'"'), $expected);
+        foreach ($positions as $i => $position) {
+            $this->assertNotFalse($position, $expected[$i].' not found on the page');
+        }
+        $sorted = $positions;
+        sort($sorted);
+        $this->assertSame($sorted, $positions);
+    }
+
     public function testRawPageMergesGamesFromEarlierWeeksIntoAlreadyInDb()
     {
         $this->makeItem('Zqx List In DB', ['item_status' => WeeklyBatchItem::STATUS_ALREADY_IN_DB]);
